@@ -1,0 +1,25 @@
+[project]
+name = "manipulador_ficheros"
+version = "0.1.0"
+description = "A simple Python package for file manipulation."
+readme = "README.md"
+authors = [
+    { name = "Edhey", email = "alu0101552392@ull.edu.es" }
+]
+requires-python = ">=3.10.13"
+dependencies = [
+    "pandas>=2.3.3",
+]
+
+[project.scripts]
+manipulador_ficheros = "manipulador_ficheros.main:main"
+
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.5",
+]
