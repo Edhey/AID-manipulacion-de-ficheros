@@ -6,10 +6,6 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
-# ==============================================================================
-# CAPA 1: LECTORES ESPECÍFICOS POR FORMATO (CSV, JSON, XML)
-# ==============================================================================
-
 FORMATOS_ADMITIDOS = {".csv": "csv", ".json": "json", ".xml": "xml"}
 
 
@@ -99,12 +95,6 @@ def cargar(
     }
     registros, metadatos = lectores[formato](ruta)
     return ruta, formato, registros, metadatos
-
-
-# ==============================================================================
-# CAPA 2: NÚCLEO AGNÓSTICO (CONSULTA, MANIPULACIÓN Y ESTRUCTURA EN MEMORIA)
-# ==============================================================================
-
 
 def obtener_campos(registros: list[dict[str, Any]]) -> list[str]:
     """Devuelve todos los campos únicos presentes en el conjunto de registros."""
@@ -249,12 +239,6 @@ def quitar_campo(registros: list[dict[str, Any]], campo: str) -> None:
     for fila in registros:
         fila.pop(campo, None)
 
-
-# ==============================================================================
-# CAPA 3: EXPORTADORES ESPECÍFICOS POR FORMATO (CSV, JSON, XML)
-# ==============================================================================
-
-
 def guardar_csv(ruta: Path, registros: list[dict[str, Any]]) -> None:
     """Exporta los registros en memoria a un fichero CSV."""
     campos = obtener_campos(registros)
@@ -363,17 +347,12 @@ def guardar(
     return destino
 
 
-# ==============================================================================
-# CAPA 4: VERIFICACIÓN AUTOMATIZADA E INTERFAZ INTERACTIVA DE CONSOLA
-# ==============================================================================
-
-
 def ejecutar_pruebas_aceptacion() -> None:
     """Ejecuta la batería de verificación sobre iris.csv, country.json y movies.xml."""
     print("\n=== EJECUTANDO MATRIZ DE PRUEBAS DE ACEPTACIÓN ===")
 
     # 1. Prueba sobre iris.csv
-    ruta_iris, fmt_iris, regs_iris, _ = cargar("iris.csv")
+    ruta_iris, fmt_iris, regs_iris, _ = cargar("data/iris.csv")
     assert len(regs_iris) == 150
     setosas = filtrar(regs_iris, "iris", "Iris-setosa")
     assert len(setosas) == 50
@@ -404,7 +383,7 @@ def ejecutar_pruebas_aceptacion() -> None:
     )
 
     # 2. Prueba sobre country.json
-    ruta_country, fmt_country, regs_country, _ = cargar("country.json")
+    ruta_country, fmt_country, regs_country, _ = cargar("data/country.json")
     assert len(regs_country) == 135
     assert len(filtrar(regs_country, "code", "ES")) == 1
     sin_codigo = filtrar(regs_country, "code", None)
@@ -418,7 +397,7 @@ def ejecutar_pruebas_aceptacion() -> None:
     )
 
     # 3. Prueba sobre movies.xml
-    ruta_movies, fmt_movies, regs_movies, meta_movies = cargar("movies.xml")
+    ruta_movies, fmt_movies, regs_movies, meta_movies = cargar("data/movies.xml")
     assert len(regs_movies) == 14
     assert len(filtrar(regs_movies, "@favorite", "True")) == 7
     salida_movies = guardar(
@@ -467,7 +446,6 @@ def main() -> None:
         print("8. [e] Añadir nuevo campo al esquema")
         print("9. [e] Eliminar campo existente del esquema")
         print("10.[f] Guardar / exportar datos a fichero")
-        print("11. Ejecutar batería de pruebas de aceptación (assert)")
         print("0. Salir")
 
         opcion = input("\nSeleccione una opción: ").strip()
@@ -483,9 +461,6 @@ def main() -> None:
                     entrada
                 )
                 mostrar_info(ruta_actual, formato_actual, registros)
-
-            elif opcion == "11":
-                ejecutar_pruebas_aceptacion()
 
             elif ruta_actual is None:
                 print("[AVISO] Primero debe cargar un fichero mediante la opción 1.")
