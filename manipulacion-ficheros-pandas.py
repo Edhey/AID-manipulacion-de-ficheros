@@ -293,10 +293,10 @@ def main() -> None:
         )
         print(f"\n--- MENÚ PRINCIPAL [{estado}] ---")
         print(
-            "1. Cargar | 2. [a] Info | 3. [b] Ver | 4. [c] Filtrar\n"
-            "5. [d] Insertar | 6. [d] Eliminar | 7. [d] Actualizar\n"
-            "8. [e] Añadir campo | 9. [e] Quitar campo | 10. [f] Guardar\n"
-            "11. Ejecutar pruebas (--test) | 0. Salir"
+            "| 1. Cargar \n| 2. [a] Info \n| 3. [b] Ver \n| 4. [c] Filtrar\n"
+            "| 5. [d] Insertar \n| 6. [d] Eliminar \n| 7. [d] Actualizar\n"
+            "| 8. [e] Añadir campo \n| 9. [e] Quitar campo \n| 10. [f] Guardar\n"
+            "| 0. Salir"
         )
         opcion = input("Opción: ").strip()
 
@@ -306,8 +306,6 @@ def main() -> None:
             elif opcion == "1":
                 ruta, fmt, df, meta = cargar(_resolver_dataset(input("Ruta: ").strip()))
                 mostrar_info(ruta, fmt, df)
-            elif opcion == "11":
-                ejecutar_pruebas_aceptacion()
             elif ruta is None or df is None:
                 print("[AVISO] Carga primero un fichero con la opción 1.")
             elif opcion == "2":
