@@ -5,17 +5,17 @@
 
 \section{Motivación: prueba de desarrollo asistido con Antigravity}
 
-Una vez resueltos y verificados todos los apartados obligatorios de la práctica en los capítulos anteriores, planteamos este capítulo como una \textbf{ampliación extra} con un objetivo práctico: poner a prueba \textbf{Antigravity} (entorno de desarrollo asistido por Inteligencia Artificial) para transformar un script monolítico en un paquete Python profesional y añadirle una interfaz gráfica de escritorio.
+Una vez resueltos y verificados todos los apartados obligatorios de la práctica en los capítulos anteriores, planteamos este capítulo como una \textbf{ampliación extra} con un doble objetivo práctico: poner a prueba \textbf{Antigravity} (entorno de desarrollo asistido por Inteligencia Artificial) para transformar el prototipo monolítico inicial en un paquete Python estructurado con interfaz gráfica de escritorio, y evaluar de forma crítica el ciclo real de revisión y depuración del código generado.
 
-En lugar de quedarnos en un único fichero de consola, utilizamos Antigravity como apoyo para reestructurar \texttt{manipulacion-ficheros.py} siguiendo estándares actuales de ingeniería de software en Python:
+En lugar de limitarnos a un único fichero de consola, utilizamos Antigravity como apoyo para reestructurar \texttt{manipulacion-ficheros.py} siguiendo estándares actuales de ingeniería de software en Python:
 
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Separación estricta de responsabilidades:} Dividir el código en módulos independientes para la entrada/salida, las operaciones sobre datos, el control de errores, las pruebas y la presentación.
     \item \textbf{Doble interfaz sobre un mismo núcleo:} Mantener el menú de consola y añadir una interfaz gráfica de escritorio con \texttt{tkinter}/\texttt{ttk} reutilizando exactamente las mismas funciones internas.
-    \item \textbf{Flujo moderno de empaquetado y calidad:} Migrar el proyecto a \texttt{uv} y \texttt{Ruff}, incorporando tipado estático estricto y una jerarquía propia de excepciones.
+    \item \textbf{Flujo moderno de empaquetado y calidad:} Migrar el proyecto a \texttt{uv} y \texttt{Ruff}, incorporando tipado estático estricto, una excepción propia de dominio y una batería de pruebas ampliada.
 \end{itemize}
 
-Durante todo el proceso dirigimos las decisiones de diseño, revisamos cada módulo generado, ajustamos los casos límite detectados en los capítulos previos y validamos mediante pruebas automatizadas que el comportamiento de los apartados \textbf{a)}--\textbf{f)} siguiera siendo idéntico tanto en terminal como en ventana.
+Durante todo el proceso dirigimos las decisiones de diseño, auditamos cada módulo generado, corregimos fallos reales y casos límite detectados en ejecución y validamos mediante pruebas automatizadas que el comportamiento de los apartados \textbf{a)}--\textbf{f)} siguiera siendo idéntico tanto en terminal como en ventana.
 
 \section{Gestión del entorno y calidad de código con \texttt{uv} y \texttt{Ruff}}
 
@@ -23,11 +23,12 @@ Para evitar la gestión manual de entornos virtuales, versiones de intérprete y
 
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Gestión integral con \texttt{uv}:} Adoptamos \texttt{uv}~\cite{uv_docs_2026} como gestor único del proyecto, del entorno virtual y de la construcción del paquete. A partir de \texttt{requires-python = ">=3.10.13"} en \texttt{pyproject.toml}, \texttt{uv} prepara automáticamente el intérprete adecuado, genera un archivo de bloqueo reproducible (\texttt{uv.lock}) y empaqueta el código mediante \texttt{uv\_build}. Además, define el punto de entrada \texttt{manipulador\_ficheros = "manipulador\_ficheros.main:main"}, lo que permite arrancar el programa desde cualquier carpeta con \texttt{uv run manipulador\_ficheros} sin activar entornos a mano ni tocar \texttt{PYTHONPATH}.
-    \item \textbf{Revisión estática y formateo con \texttt{Ruff}:} Incorporamos \texttt{Ruff}~\cite{ruff_docs_2026} (\texttt{>=0.17.5}) dentro de las dependencias de desarrollo (\texttt{[dependency-groups] dev}) en \texttt{pyproject.toml}. De esta forma unificamos en una sola herramienta el cumplimiento de PEP~8, la detección de código sin usar, la ordenación de importaciones y el formateo automático, asegurando que tanto el código escrito a mano como el generado con Antigravity mantengan un estilo uniforme y pasen sin avisos el análisis estático de \textbf{Pylance}.
-    \item \textbf{Sin dependencias externas en ejecución:} Como muestra el campo \texttt{dependencies = []} del manifiesto, toda la aplicación —incluida la interfaz gráfica— funciona únicamente con la biblioteca estándar de Python, garantizando portabilidad directa entre Windows, Linux/WSL y macOS.
+    \item \textbf{Revisión estática y formateo con \texttt{Ruff}:} Incorporamos \texttt{Ruff}~\cite{ruff_docs_2026} (\texttt{>=0.17.5}) dentro de las dependencias de desarrollo (\texttt{[dependency-groups] dev}) en \texttt{pyproject.toml}. De esta forma unificamos en una sola herramienta el cumplimiento de PEP~8, la detección de código sin usar, la ordenación de importaciones y el formateo automático, asegurando que tanto el código escrito a mano como el asistido con Antigravity mantengan un estilo uniforme y pasen sin avisos el análisis estático de \textbf{Pylance} y \texttt{ruff check}.
+    \item \textbf{Paquete independiente de librerías externas:} Aunque el manifiesto \texttt{pyproject.toml} incluye \texttt{pandas>=2.3.3} para dar soporte al prototipo del Capítulo~2 (\texttt{manipulacion-ficheros-pandas.py}), el paquete \texttt{manipulador\_ficheros} completo —incluida la interfaz gráfica— utiliza exclusivamente la biblioteca estándar de Python (\texttt{csv}, \texttt{json}, \texttt{xml.etree.ElementTree}, \texttt{pathlib} y \texttt{tkinter}), garantizando portabilidad directa entre Windows, Linux/WSL y macOS.
 \end{itemize}
 
-\begin{lstlisting}[language=, caption={Configuración declarativa del paquete en \texttt{pyproject.toml}.}][project]
+\begin{lstlisting}[language=, caption={Configuración declarativa del paquete en \texttt{pyproject.toml}.}]
+[project]
 name = "manipulador_ficheros"
 version = "0.1.0"
 description = "A simple Python package for file manipulation."
@@ -36,7 +37,9 @@ authors = [
     { name = "Edhey", email = "alu0101552392@ull.edu.es" }
 ]
 requires-python = ">=3.10.13"
-dependencies = []
+dependencies = [
+    "pandas>=2.3.3",
+]
 
 [project.scripts]
 manipulador_ficheros = "manipulador_ficheros.main:main"
@@ -58,10 +61,10 @@ Con esta configuración, el flujo habitual de sincronización, comprobación de 
 uv sync
 
 # Comprobar reglas de estilo, importaciones y errores estáticos
-uv run ruff check .
+uv run ruff check src/
 
 # Aplicar formateo automático homogéneo en todo el proyecto
-uv run ruff format .
+uv run ruff format src/
 
 # Ejecutar la aplicación principal (selector interactivo CLI / GUI)
 uv run manipulador_ficheros
@@ -69,19 +72,21 @@ uv run manipulador_ficheros
 
 \section{Estructura del proyecto (\texttt{src-layout}) y organización modular}
 
-El repositorio~\cite{hernandez_alonso_aid_repo_2026} sigue el patrón estándar \texttt{src-layout}, separando el código fuente empaquetable dentro de \texttt{src/manipulador\_ficheros/} de los ficheros de configuración de la raíz y de los conjuntos de datos alojados en \texttt{data/} (Fig.~\ref{fig:estructura_proyecto}):
+El repositorio~\cite{hernandez_alonso_aid_repo_2026} sigue el patrón estándar \texttt{src-layout}, separando el código fuente empaquetable dentro de \texttt{src/manipulador\_ficheros/} de los ficheros de configuración de la raíz, la documentación en \texttt{docs/} y los conjuntos de datos alojados en \texttt{data/} (Fig.~\ref{fig:estructura_proyecto}):
 
 \begin{figure}[H]
     \centering
     \begin{minipage}{0.65\textwidth}
         \dirtree{%
             .1 \texttt{manipulador\_ficheros/}.
-            .2 \texttt{Práctica 1 - AeID.pdf}.
             .2 \texttt{README.md}.
             .2 \texttt{data/}.
             .3 \texttt{country.json}.
             .3 \texttt{iris.csv}.
             .3 \texttt{movies.xml}.
+            .2 \texttt{docs/}.
+            .3 \texttt{Práctica 1 - AeID.pdf}.
+            .3 \texttt{03\_GUI.tex}.
             .2 \texttt{pyproject.toml}.
             .2 \texttt{uv.lock}.
             .2 \texttt{src/}.
@@ -104,8 +109,8 @@ Sobre esta estructura aplicamos tres decisiones de diseño para evitar fallos de
 
 \begin{enumerate}[leftmargin=1.5em]
     \item \textbf{Importaciones absolutas dentro del paquete:} Todos los módulos referencian sus dependencias mediante rutas absolutas (\texttt{from manipulador\_ficheros.operaciones import ...}) en lugar de importaciones relativas. Así evitamos errores de tipo \texttt{ImportError: attempted relative import with no known parent package} al ejecutar módulos sueltos o lanzar las pruebas.
-    \item \textbf{Desacoplamiento de los ficheros de datos (\texttt{data/}):} Los datasets \texttt{iris.csv}, \texttt{country.json} y \texttt{movies.xml} viven en la carpeta \texttt{data/} de la raíz, fuera del código empaquetado. Tanto la consola como la interfaz gráfica y las pruebas localizan automáticamente esa carpeta calculando rutas relativas a la raíz del proyecto con \texttt{pathlib.Path}.
-    \item \textbf{Excepciones propias y tipado estricto:} El módulo \texttt{excepciones.py} define excepciones específicas del dominio heredadas de \texttt{Exception} para distinguir formatos no admitidos, errores de lectura/escritura o condiciones de filtrado inválidas. Además, reforzamos las anotaciones de tipo y comprobaciones de valores nulos en todos los ficheros para superar el análisis estricto de Pylance y Ruff.
+    \item \textbf{Desacoplamiento y resolución automática de \texttt{data/}:} Los datasets \texttt{iris.csv}, \texttt{country.json} y \texttt{movies.xml} viven en la carpeta \texttt{data/} de la raíz, fuera del código empaquetado. Las funciones \texttt{resolver\_dataset()} y \texttt{detectar\_datasets\_locales()} de \texttt{io\_ficheros.py} localizan automáticamente los ficheros tanto en el directorio de trabajo actual como en \texttt{data/} (priorizando los tres conjuntos obligatorios), de modo que la consola, la GUI y las pruebas funcionan sin depender de la carpeta desde la que se invoque el programa.
+    \item \textbf{Excepción unificada de dominio y tipado estricto:} El módulo \texttt{excepciones.py} define \texttt{ExcepcionManipulador(Exception)}, que encapsula los errores esperados de entrada/salida, sintaxis (\texttt{JSONDecodeError}, \texttt{ET.ParseError}, \texttt{csv.Error}, \texttt{UnicodeDecodeError}), formatos no admitidos y condiciones de filtrado inválidas. De este modo, tanto la terminal como los diálogos de la GUI pueden capturar y mostrar mensajes claros al usuario sin cierres abruptos.
 \end{enumerate}
 
 La Tabla~\ref{tab:modulos_paquete} resume el papel de cada uno de los ocho módulos que integran el paquete.
@@ -118,21 +123,21 @@ La Tabla~\ref{tab:modulos_paquete} resume el papel de cada uno de los ocho módu
         \toprule
         \textbf{Módulo} & \textbf{Capa lógica} & \textbf{Responsabilidad principal} \\
         \midrule
-        \texttt{\_\_init\_\_.py} & Paquete & Inicializa el espacio de nombres \texttt{manipulador\_ficheros} y expone los metadatos básicos del paquete. \\
+        \texttt{\_\_init\_\_.py} & Paquete & Marca el directorio como paquete Python y habilita las importaciones absolutas del espacio de nombres \texttt{manipulador\_ficheros}. \\
         \addlinespace
-        \texttt{excepciones.py} & Transversal & Define la jerarquía de excepciones personalizadas del dominio heredadas de \texttt{Exception}. \\
+        \texttt{excepciones.py} & Transversal & Define la excepción propia del dominio (\texttt{ExcepcionManipulador}) para centralizar los errores esperados. \\
         \addlinespace
-        \texttt{io\_ficheros.py} & Entrada / Salida & Implementa los lectores y exportadores para CSV, JSON y XML, la localización automática en \texttt{data/} y los metadatos XML. \\
+        \texttt{io\_ficheros.py} & Entrada / Salida & Implementa los lectores y exportadores para CSV, JSON y XML (con soporte de etiquetas genéricas \texttt{<field name="...">}), la localización en \texttt{data/} y la captura segura de errores de E/S y sintaxis. \\
         \addlinespace
-        \texttt{operaciones.py} & Núcleo común & Contiene las operaciones sobre \texttt{list[dict[str, Any]]}: resumen del fichero (a), filtrado (c), edición de registros (d) y esquema (e). \\
+        \texttt{operaciones.py} & Núcleo común & Contiene las operaciones sobre \texttt{list[dict[str, Any]]}: resumen del fichero (a), filtrado seguro por tipos y nulos (c), edición de registros (d) y alteración del esquema (e). \\
         \addlinespace
         \texttt{interfaz\_cli.py} & Presentación (CLI) & Proporciona el menú interactivo en terminal con limpieza de pantalla, tablas paginadas y selectores por índice. \\
         \addlinespace
-        \texttt{interfaz\_gui.py} & Presentación (GUI) & Implementa la interfaz gráfica de escritorio en \texttt{tkinter}/\texttt{ttk} con tabla ordenable, filtros en vivo y diálogos modales. \\
+        \texttt{interfaz\_gui.py} & Presentación (GUI) & Implementa la interfaz gráfica de escritorio en \texttt{tkinter}/\texttt{ttk} con tabla ordenable, filtros en vivo, edición directa, menú contextual y diálogos modales. \\
         \addlinespace
-        \texttt{pruebas.py} & Verificación & Ejecuta la batería automatizada de comprobaciones (\texttt{assert}) sobre los tres datasets de \texttt{data/}. \\
+        \texttt{pruebas.py} & Verificación & Ejecuta la batería automatizada de comprobaciones (\texttt{assert}) en un directorio temporal aislado sobre los tres datasets de \texttt{data/} y ficheros mal formados. \\
         \addlinespace
-        \texttt{main.py} & Orquestación & Punto de entrada único (\texttt{manipulador\_ficheros}) con selector interactivo o arranque directo con \texttt{--cli}, \texttt{--gui} o \texttt{--test}. \\
+        \texttt{main.py} & Orquestación & Punto de entrada único (\texttt{manipulador\_ficheros}) con selector interactivo, arranque directo (\texttt{--cli}, \texttt{--gui}, \texttt{--test}) e importación diferida de \texttt{tkinter}. \\
         \bottomrule
     \end{tabularx}
     \caption{Responsabilidades de los módulos dentro de \texttt{src/manipulador\_ficheros/}.}
@@ -143,9 +148,9 @@ La Tabla~\ref{tab:modulos_paquete} resume el papel de cada uno de los ocho módu
 
 \subsection{Integración con el núcleo común y modos de ejecución}
 
-La interfaz gráfica se construyó sobre el módulo estándar \texttt{tkinter} y su extensión temática \texttt{tkinter.ttk}. Al mantener separadas las capas del paquete, \texttt{interfaz\_gui.py} no contiene lógica de análisis ni de manipulación de registros: actúa únicamente como capa visual que llama a las mismas funciones de \texttt{io\_ficheros.py} y \texttt{operaciones.py} que usa la terminal.
+La interfaz gráfica se construyó sobre el módulo estándar \texttt{tkinter} y su extensión temática \texttt{tkinter.ttk}. Al mantener separadas las capas del paquete, \texttt{interfaz\_gui.py} no contiene lógica de análisis ni de manipulación de registros: actúa únicamente como capa visual que invoca las mismas funciones de \texttt{io\_ficheros.py} y \texttt{operaciones.py} que usa la terminal.
 
-Al ejecutar \texttt{uv run manipulador\_ficheros}, el módulo \texttt{main.py} muestra un selector inicial para elegir entre el modo consola, el modo gráfico o la batería de pruebas (Fig.~\ref{fig:arranque-cli}), aunque también permite arrancar directamente cualquier modo mediante argumentos (\texttt{--cli}, \texttt{--gui} o \texttt{--test}). Si el programa se lanza en una sesión remota o entorno WSL sin servidor gráfico X11/Wayland disponible, captura la excepción \texttt{tk.TclError} y cambia automáticamente al menú de terminal sin interrumpir la ejecución.
+Al ejecutar \texttt{uv run manipulador\_ficheros}, el módulo \texttt{main.py} muestra un selector inicial para elegir entre el modo consola, el modo gráfico o la batería de pruebas (Fig.~\ref{fig:arranque-cli}), aunque también permite arrancar directamente cualquier modo mediante argumentos (\texttt{--cli}, \texttt{--gui} o \texttt{--test}). La importación de \texttt{tkinter} se realiza de forma diferida dentro de \texttt{iniciar\_interfaz\_grafica()}: así los modos \texttt{--cli} y \texttt{--test} funcionan incluso en instalaciones mínimas de Python sin soporte gráfico, y si se intenta abrir la ventana en una sesión sin servidor X11/Wayland, se captura \texttt{ImportError}, \texttt{RuntimeError} o \texttt{TclError} y el programa cambia automáticamente al menú de terminal sin interrumpir la ejecución.
 
 \begin{figure}[H]
     \centering
@@ -168,29 +173,41 @@ Al ejecutar \texttt{uv run manipulador\_ficheros}, el módulo \texttt{main.py} m
 
 \subsection{Componentes visuales y flujo de interacción}
 
-La ventana principal (\texttt{AplicacionGUI}) organiza todas las operaciones de la práctica en cuatro zonas funcionales pensadas para trabajar de forma ágil con formatos heterogéneos (Fig.~\ref{fig:modo-gui}):
+La ventana principal (\texttt{AplicacionGUI}) adapta sus fuentes al sistema operativo (Windows, Linux/WSL o macOS), protege los cambios sin guardar al cerrar la ventana (\texttt{WM\_DELETE\_WINDOW}) o al cargar otro fichero, y organiza todas las operaciones de la práctica en cinco zonas funcionales pensadas para trabajar de forma ágil con formatos heterogéneos (Fig.~\ref{fig:modo-gui}):
 
 \begin{enumerate}[leftmargin=1.5em]
-    \item \textbf{Barra superior de carga, accesos rápidos y guardado (Apartado f):} Incluye un botón de apertura mediante el explorador nativo del sistema (\texttt{filedialog.askopenfilename}), accesos directos generados dinámicamente para los ficheros de \texttt{data/} (\texttt{iris.csv}, \texttt{country.json}, \texttt{movies.xml}), el botón de exportación/conversión (\texttt{filedialog.asksaveasfilename}) y el lanzador visual de las pruebas automatizadas.
-    \item \textbf{Panel de información y estado del fichero (Apartado a):} Muestra en todo momento la ruta del archivo activo, el formato detectado, el total de registros en memoria, cuántos registros están visibles tras filtrar, la lista de campos disponibles y un indicador cuando hay cambios sin guardar.
-    \item \textbf{Barra de filtrado no destructivo en vivo (Apartado c):} Permite elegir cualquier campo del esquema en un desplegable (\texttt{ttk.Combobox}), seleccionar el operador (\texttt{==}, \texttt{!=}, \texttt{>}, \texttt{>=}, \texttt{<}, \texttt{<=}, \texttt{contains}) e introducir el valor de búsqueda (incluido \texttt{None} para localizar claves ausentes en JSON). El filtro actualiza la tabla al instante sin modificar los datos originales en memoria y ofrece un botón para restablecer la vista completa.
+    \item \textbf{Barra superior de carga, accesos rápidos y guardado (Apartado f):} Incluye el botón de apertura con atajo \texttt{Ctrl+O} (\texttt{filedialog.askopenfilename}), accesos directos generados dinámicamente priorizando los ficheros de \texttt{data/} (\texttt{iris.csv}, \texttt{country.json}, \texttt{movies.xml}), el botón de exportación/conversión (\texttt{Ctrl+S}, que propone por defecto el formato original del fichero cargado y pide confirmación antes de sobrescribir el archivo de origen) y el lanzador visual de las pruebas automatizadas en una ventana dedicada de texto monoespaciado.
+    \item \textbf{Panel de información y estado del fichero (Apartado a):} Muestra en todo momento la ruta absoluta del archivo activo, el formato detectado, el total de registros en memoria, cuántos registros están visibles tras filtrar, la lista de campos disponibles y un indicador (junto con el asterisco en el título de la ventana) cuando existen cambios sin guardar.
+    \item \textbf{Barra de filtrado no destructivo en vivo (Apartado c):} Permite elegir cualquier campo del esquema en un desplegable (\texttt{ttk.Combobox}), seleccionar el operador (\texttt{==}, \texttt{!=}, \texttt{>}, \texttt{>=}, \texttt{<}, \texttt{<=}, \texttt{contains}) e introducir el valor de búsqueda (con atajo \texttt{Ctrl+F} y soporte para \texttt{None}/\texttt{null} en claves ausentes). Un indicador visual informa del filtro activo y de cuántas filas coinciden; el filtro se recalcula o limpia automáticamente si cambia el esquema.
     \item \textbf{Tabla interactiva central (\texttt{ttk.Treeview}) y diálogos modales (Apartados b, d y e):}
     \begin{itemize}
-        \item \textbf{Columnas dinámicas:} Cada vez que se carga un dataset o se modifica el esquema, la tabla reconstruye sus columnas automáticamente, mostrando las celdas vacías como \texttt{NULL} y añadiendo barras de desplazamiento vertical y horizontal.
-        \item \textbf{Ordenación por columna:} Al hacer clic sobre cualquier cabecera, las filas se ordenan de forma ascendente o descendente aplicando criterio numérico cuando los valores son cuantitativos y alfabético en caso contrario.
-        \item \textbf{Vista detallada de registro:} Al hacer doble clic sobre una fila se abre una ventana emergente con todos los pares campo-valor del registro, muy útil para leer campos largos como las descripciones de \texttt{movies.xml}.
-        \item \textbf{Formularios modales de edición y esquema:} Una botonera lateral abre ventanas específicas con validación de entrada para insertar registros (generando dinámicamente un campo por cada columna), actualizar registros filtrados, borrar registros previa confirmación y añadir o eliminar columnas del esquema.
+        \item \textbf{Columnas dinámicas y legibilidad:} Al cargar un dataset o modificar el esquema, la tabla reconstruye sus columnas, ajusta automáticamente el ancho en función del contenido, aplica sombreado alterno por filas (\textit{zebra striping}) y representa los valores ausentes como \texttt{NULL}.
+        \item \textbf{Ordenación por columna:} Al hacer clic sobre una cabecera, las filas se ordenan en sentido ascendente en el primer clic y descendente en el segundo, mostrando un indicador visual en la cabecera y aplicando criterio numérico cuando corresponde (o alfabético en caso contrario).
+        \item \textbf{Edición directa y menú contextual:} Al hacer doble clic sobre una celda (ignorando clics sobre cabeceras) se abre un diálogo con scroll para inspeccionar y editar el registro completo —empleando cuadros multilínea para textos largos como las descripciones de \texttt{movies.xml}—. Además, el clic derecho despliega un menú contextual para editar o eliminar las filas seleccionadas.
+        \item \textbf{Panel inferior de manipulación y esquema:} Agrupa los formularios modales de \textit{Manipulación de registros} (insertar con formulario desplazable y atajo \texttt{Ctrl+N}, actualizar por filtro y eliminar por filtro previa confirmación) y de \textit{Estructura / Campos} (añadir o suprimir columnas), todos con etiquetas explícitas, validación de esquema vacío y soporte de teclado (\texttt{Enter}/\texttt{Escape}).
     \end{itemize}
+    \item \textbf{Barra de estado inferior:} Registra el resultado de la última operación ejecutada (fichero cargado, número de coincidencias filtradas, registros modificados o ruta exportada) sin interrumpir el flujo con avisos innecesarios.
 \end{enumerate}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.92\linewidth]{Figures/modo-gui.png}
-    \caption{Interfaz gráfica de escritorio (\texttt{interfaz\_gui.py}) mostrando la tabla interactiva, el panel de metadatos y los controles de filtrado y edición.}
+    \caption{Interfaz gráfica de escritorio (\texttt{interfaz\_gui.py}) mostrando la tabla interactiva, el panel de metadatos, los controles de filtrado, el panel inferior de edición/esquema y la barra de estado.}
     \label{fig:modo-gui}
 \end{figure}
 
-Finalmente, la Fig.~\ref{fig:ejec-test-modular} recoge la ejecución de la batería de pruebas de aceptación (\texttt{--test}) sobre el paquete modular, verificando que la separación en módulos y el uso de excepciones personalizadas mantienen intactas todas las garantías funcionales sobre \texttt{iris.csv}, \texttt{country.json} y \texttt{movies.xml}.
+\subsection{Auditoría y refinamiento iterativo del código asistido}
+
+El uso de Antigravity aceleró la modularización y el diseño de la interfaz, pero la revisión manual y las pruebas sistemáticas resultaron esenciales para detectar y corregir fallos sutiles que no aparecían en un primer vistazo:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Resolución de rutas y aislamiento de pruebas:} En la primera versión, \texttt{pruebas.py} fallaba si los datasets se encontraban en \texttt{data/} y escribía ficheros temporales en la raíz del proyecto; se corrigió mediante \texttt{resolver\_dataset()} y \texttt{tempfile.TemporaryDirectory}.
+    \item \textbf{Errores de sintaxis y E/S en la GUI:} Ficheros JSON o XML corruptos lanzaban excepciones sin capturar en la interfaz gráfica; envolverlos en \texttt{ExcepcionManipulador} dentro de \texttt{io\_ficheros.py} unificó su tratamiento en consola y ventana.
+    \item \textbf{Casos límite en filtros y XML:} Se corrigieron falsos positivos al comparar la cadena literal \texttt{"None"} con \texttt{None} o booleanos con números (\texttt{True == "1"}), así como el descarte seguro de celdas vacías en comparaciones numéricas y el soporte \textit{round-trip} de etiquetas genéricas \texttt{<field name="...">} al guardar campos con espacios en XML.
+    \item \textbf{Robustez de interacción en \texttt{tkinter}:} Se añadieron la confirmación ante cambios sin guardar al cerrar o cambiar de archivo, la protección frente a doble clic en cabeceras, el orden por defecto del formato original al exportar y el desplazamiento vertical en el formulario de inserción.
+\end{itemize}
+
+Finalmente, la Fig.~\ref{fig:ejec-test-modular} recoge la ejecución de la batería de pruebas de aceptación (\texttt{--test}) sobre el paquete modular, verificando tanto los requisitos funcionales sobre \texttt{iris.csv}, \texttt{country.json} y \texttt{movies.xml} como la detección controlada de ficheros JSON y XML mal formados.
 
 \begin{figure}[H]
     \centering
