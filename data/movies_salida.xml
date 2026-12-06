@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<collection>
+    <movie>
+        <favorite>True</favorite>
+        <title>Indiana Jones: The raiders of the lost Ark</title>
+        <format>DVD</format>
+        <format_multiple>No</format_multiple>
+        <year>1981</year>
+        <rating>PG</rating>
+        <description>'Archaeologist and adventurer Indiana Jones is hired by the U.S. government to find the Ark of the Covenant before the Nazis.'</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>True</favorite>
+        <title>THE KARATE KID</title>
+        <format>DVD,Online</format>
+        <format_multiple>Yes</format_multiple>
+        <year>1984</year>
+        <rating>PG</rating>
+        <description>None provided.</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>False</favorite>
+        <title>Back 2 the Future</title>
+        <format>Blu-ray</format>
+        <format_multiple>False</format_multiple>
+        <year>1985</year>
+        <rating>PG</rating>
+        <description>Marty McFly</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>False</favorite>
+        <title>X-Men</title>
+        <format>dvd, digital</format>
+        <format_multiple>Yes</format_multiple>
+        <year>2000</year>
+        <rating>PG-13</rating>
+        <description>Two mutants come to a private academy for their kind whose resident superhero team must oppose a terrorist organization with similar powers.</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>True</favorite>
+        <title>Batman Returns</title>
+        <format>VHS</format>
+        <format_multiple>No</format_multiple>
+        <year>1992</year>
+        <rating>PG13</rating>
+        <description>NA.</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>False</favorite>
+        <title>Reservoir Dogs</title>
+        <format>Online</format>
+        <format_multiple>No</format_multiple>
+        <year>1992</year>
+        <rating>R</rating>
+        <description>WhAtEvER I Want!!!?!</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>False</favorite>
+        <title>ALIEN</title>
+        <format>DVD</format>
+        <format_multiple>Yes</format_multiple>
+        <year>1979</year>
+        <rating>R</rating>
+        <description>&quot;&quot;&quot;&quot;&quot;&quot;&quot;&quot;&quot;</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>True</favorite>
+        <title>Ferris Bueller's Day Off</title>
+        <format>DVD</format>
+        <format_multiple>No</format_multiple>
+        <year>1986</year>
+        <rating>PG13</rating>
+        <description>Funny movie about a funny guy</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>FALSE</favorite>
+        <title>American Psycho</title>
+        <format>blue-ray</format>
+        <format_multiple>No</format_multiple>
+        <year>2000</year>
+        <rating>Unrated</rating>
+        <description>psychopathic Bateman</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>False</favorite>
+        <title>Batman: The Movie</title>
+        <format>DVD,VHS</format>
+        <format_multiple>Yes</format_multiple>
+        <year>1966</year>
+        <rating>PG</rating>
+        <description>What a joke!</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>True</favorite>
+        <title>Easy A</title>
+        <format>DVD</format>
+        <format_multiple>No</format_multiple>
+        <year>2010</year>
+        <rating>PG--13</rating>
+        <description>Emma Stone = Hester Prynne</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>True</favorite>
+        <title>Dinner for SCHMUCKS</title>
+        <format>DVD,digital,Netflix</format>
+        <format_multiple>Yes</format_multiple>
+        <year>2011</year>
+        <rating>Unrated</rating>
+        <description>Tim (Rudd) is a rising executive who “succeeds” in finding the perfect guest, IRS employee Barry (Carell), for his boss’ monthly event, a so-called “dinner for idiots,” which offers certain advantages to the exec who shows up with the biggest buffoon.</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>False</favorite>
+        <title>Ghostbusters</title>
+        <format>Online,VHS</format>
+        <format_multiple>No</format_multiple>
+        <year>1984</year>
+        <rating>PG</rating>
+        <description>Who ya gonna call?</description>
+        <nota_personal/>
+    </movie>
+    <movie>
+        <favorite>True</favorite>
+        <title>Robin Hood: Prince of Thieves</title>
+        <format>Blu_Ray</format>
+        <format_multiple>No</format_multiple>
+        <year>1991</year>
+        <rating>Unknown</rating>
+        <description>Robin Hood slaying</description>
+        <nota_personal/>
+    </movie>
+</collection>
