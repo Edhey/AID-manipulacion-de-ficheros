@@ -30,13 +30,46 @@ def info_fichero(
     }
 
 
+def _a_flotante(valor: Any) -> float | None:
+    """Convierte a float si es un número válido (excluye booleanos y None)."""
+    if valor is None or isinstance(valor, bool):
+        return None
+    try:
+        return float(valor)
+    except (ValueError, TypeError):
+        return None
+
+
 def evaluar_condicion(valor_registro: Any, operador: str, valor_objetivo: Any) -> bool:
     """Evalúa comparaciones textuales, numéricas o de ausencia (None/null)."""
+    if operador not in OPERADORES_VALIDOS:
+        raise ExcepcionManipulador(
+            f"Operador no soportado: '{operador}'. Use {', '.join(OPERADORES_VALIDOS)}."
+        )
+
+    if operador in {">", ">=", "<", "<="}:
+        num_obj = _a_flotante(valor_objetivo)
+        if num_obj is None:
+            raise ExcepcionManipulador(
+                f"El operador '{operador}' requiere un valor objetivo numérico "
+                f"(recibido: {valor_objetivo!r})."
+            )
+        num_reg = _a_flotante(valor_registro)
+        if num_reg is None:
+            return False
+        if operador == ">":
+            return num_reg > num_obj
+        if operador == ">=":
+            return num_reg >= num_obj
+        if operador == "<":
+            return num_reg < num_obj
+        return num_reg <= num_obj
+
     if valor_registro is None:
-        es_nulo = valor_objetivo is None or str(valor_objetivo).strip().lower() in {
-            "none",
-            "null",
-        }
+        es_nulo = valor_objetivo is None or (
+            isinstance(valor_objetivo, str)
+            and valor_objetivo.strip().lower() in {"none", "null"}
+        )
         if operador == "==":
             return es_nulo
         if operador == "!=":
@@ -44,36 +77,21 @@ def evaluar_condicion(valor_registro: Any, operador: str, valor_objetivo: Any) -
         return False
 
     if operador == "contains":
+        if valor_objetivo is None:
+            return False
         return str(valor_objetivo).lower() in str(valor_registro).lower()
 
-    if operador in {">", ">=", "<", "<="}:
-        try:
-            num_reg = float(valor_registro)
-            num_obj = float(valor_objetivo)
-        except (ValueError, TypeError) as exc:
-            raise ExcepcionManipulador(
-                f"El operador '{operador}' requiere valores numéricos "
-                f"(recibido: '{valor_registro}' y '{valor_objetivo}')."
-            ) from exc
-        if operador == ">":
-            return num_reg > num_obj
-        if operador == ">=":
-            return num_reg >= num_obj
-        if operador == "<":
-            return num_reg < num_obj
-        if operador == "<=":
-            return num_reg <= num_obj
+    # Operadores "==" y "!="
+    if valor_objetivo is None:
+        return operador == "!="
 
-    if operador in {"==", "!="}:
-        try:
-            iguales = float(valor_registro) == float(valor_objetivo)
-        except (ValueError, TypeError):
-            iguales = str(valor_registro) == str(valor_objetivo)
-        return iguales if operador == "==" else not iguales
-
-    raise ExcepcionManipulador(
-        f"Operador no soportado: '{operador}'. Use {', '.join(OPERADORES_VALIDOS)}."
-    )
+    num_reg = _a_flotante(valor_registro)
+    num_obj = _a_flotante(valor_objetivo)
+    if num_reg is not None and num_obj is not None:
+        iguales = num_reg == num_obj
+    else:
+        iguales = str(valor_registro) == str(valor_objetivo)
+    return iguales if operador == "==" else not iguales
 
 
 def filtrar(
@@ -132,16 +150,24 @@ def agregar_campo(
     registros: list[dict[str, Any]],
     campo: str,
     valor_por_defecto: Any = "",
-) -> None:
+) -> int:
     """[Apartado e] Añade un nuevo campo al esquema sin sobrescribir valores existentes."""
     nombre_limpio = campo.strip()
     if not nombre_limpio:
         raise ExcepcionManipulador("El nombre del campo no puede estar vacío.")
+    añadidos = 0
     for fila in registros:
-        fila.setdefault(nombre_limpio, valor_por_defecto)
+        if nombre_limpio not in fila:
+            fila[nombre_limpio] = valor_por_defecto
+            añadidos += 1
+    return añadidos
 
 
-def quitar_campo(registros: list[dict[str, Any]], campo: str) -> None:
+def quitar_campo(registros: list[dict[str, Any]], campo: str) -> int:
     """[Apartado e] Suprime un campo de todos los registros de forma segura."""
+    eliminados = 0
     for fila in registros:
-        fila.pop(campo, None)
+        if campo in fila:
+            fila.pop(campo, None)
+            eliminados += 1
+    return eliminados

@@ -6,7 +6,6 @@ Descripción: Punto de entrada principal de la Práctica 1 (Adquisición e Integ
 """
 
 import sys
-from tkinter import TclError
 
 from manipulador_ficheros.excepciones import ExcepcionManipulador
 from manipulador_ficheros.interfaz_cli import ejecutar_cli, limpiar_pantalla
@@ -15,6 +14,15 @@ from manipulador_ficheros.pruebas import ejecutar_pruebas_aceptacion
 
 def iniciar_interfaz_grafica() -> None:
     """Carga e inicia la GUI de Tkinter con respaldo automático a terminal si no hay entorno gráfico."""
+    try:
+        from tkinter import TclError
+    except ImportError as exc:
+        print(f"\n[AVISO] Tkinter no está disponible ({exc}).")
+        print("Cambiando automáticamente al menú interactivo por terminal...")
+        input("Pulsa ENTER para continuar...")
+        ejecutar_cli()
+        return
+
     try:
         from manipulador_ficheros.interfaz_gui import ejecutar_gui
 
